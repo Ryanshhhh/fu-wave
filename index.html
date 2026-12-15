@@ -90,13 +90,17 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){.go .sh i{display:none}.go,.ghost,.ghost .lb::after{transition:none}}
 .res{display:inline-block;margin-right:.4em;color:var(--glow)}
 dialog{padding:0;border:0;background:none;max-width:none;max-height:none;overflow:visible}
-dialog::backdrop{background:rgba(10,2,6,.86)}
-.wrap{display:flex;flex-direction:column;align-items:center;gap:16px}
+dialog::backdrop{background:rgba(10,2,6,.95)}
+.wrap{display:flex;flex-direction:column;align-items:center;gap:16px;--cw:min(380px,88vw,calc((100svh - 170px)*9/16))}
+.acts{width:var(--cw);display:grid;grid-template-columns:1fr 1fr;gap:4px 8px}
+.acts .go{grid-column:1/-1;width:100%}
+.acts .ghost{min-height:46px}
+body:has(#dlg[open]) #panel{opacity:0;pointer-events:none}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--cream);color:var(--ink);padding:10px 18px;font-weight:700;opacity:0;transition:.25s;pointer-events:none;z-index:99}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 
 /* ---------- R6 card ---------- */
-.card{width:min(380px,88vw,calc((100vh - 110px)*9/16));aspect-ratio:9/16;position:relative;overflow:hidden;container-type:inline-size;background:var(--base);color:#160a12;--b:2.5cqw}
+.card{width:var(--cw,min(380px,88vw));aspect-ratio:9/16;position:relative;overflow:hidden;container-type:inline-size;background:var(--base);color:#160a12;--b:2.5cqw}
 .card .fr{position:absolute;inset:3cqw;border:.4cqw solid var(--ln);z-index:5;pointer-events:none}
 .card .fr::before{content:"";position:absolute;inset:1.3cqw;border:.2cqw solid var(--ln);opacity:.75}
 .card .fr i{position:absolute;width:3cqw;height:3cqw;background:var(--ln);transform:rotate(45deg)}
