@@ -168,7 +168,7 @@ $('#save').onclick=async()=>{const b=$('#save');if(b.disabled)return;b.disabled=
 $('#again').onclick=()=>{$('#dlg').close();stepAsk()};
 $('#dlg').addEventListener('click',e=>{if(e.target===$('#dlg'))$('#dlg').close()});
 setOnTube(()=>{const b=$('#row [data-id="shake"]:not(:disabled)');if(b)b.click()});
-if(CH){$('#steps').innerHTML='<li>默念</li><li>主題</li><li>洗牌</li><li>翻卡</li>';document.title='福波 FU-WAVE｜教堂';$('.load span').textContent='燈明，長廊將啟';$('.hint').textContent='左右拖曳轉看 · 點水面起漣漪 · 點牌堆洗牌';$('#copy .lb').textContent='複製經文';$('#save .lb').textContent='下載經文卡';$('#cT').textContent=''}
+if(CH){$('#steps').innerHTML='<li>默念</li><li>主題</li><li>洗牌</li><li>翻卡</li>';document.title='福波 FU-WAVE｜向光問';$('.load span').textContent='燈明，長廊將啟';$('.hint').textContent='左右拖曳轉看 · 點水面起漣漪 · 點牌堆洗牌';$('#copy .lb').textContent='複製經文';$('#save .lb').textContent='下載經文卡';$('#cT').textContent=''}
 ($('#'+(CH?'scC':'scT'))).setAttribute('aria-current','page');
 stepAsk();
 new ResizeObserver(()=>setInset($('#panel').offsetHeight*.42)).observe($('#panel'));
