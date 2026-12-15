@@ -14,6 +14,9 @@ const parse=s=>new Promise((res,rej)=>MeshoptDecoder.ready.then(()=>new T.GLTFLo
 let R,comp,bloom,scene,cam,Z,water,tube,sticks=[],jiao=[],lights=[],JH=0,ok3d=true,ready=false;
 let lanterns=[],neons=[],flames=[],floats=[],atmo=[],dust,clock=new T.Clock();
 const zu=(x,y,z)=>new T.Vector3(x,z,-y);
+// desktop: the step panel covers the lower part, so these shots aim higher to sit the props lower in view
+const SHOTS_D={home:{p:[0,-34,5.6],t:[0,0,4.7]},deal:{p:[0,-13.5,5.3],t:[0,-4.6,3.3]},toss:{p:[0,-16.5,4.9],t:[0,-7.2,1.35]}};
+const SHOTS_M={deal:{p:[0,-15,5.5],t:[0,-4.6,2.95]}};
 const SHOTS={home:{p:[0,-34,5.4],t:[0,0,3.6]},shake:{p:[0,-19.5,6.2],t:[0,-5.2,3.2]},toss:{p:[0,-16.5,4.4],t:[0,-7.2,.6]},deal:{p:[0,-13.5,4.9],t:[0,-4.6,2.45]}};
 const camS={p:new T.Vector3(...SHOTS.home.p),t:new T.Vector3(...SHOTS.home.t)};
 const look={px:0,py:0,sx:0,sy:0,drag:0};
@@ -160,7 +163,7 @@ export async function init3d(){
  // post
  comp=new T.EffectComposer(R);comp.addPass(new T.RenderPass(scene,cam));
  bloom=new T.UnrealBloomPass(new T.Vector2(512,256),.55,.45,.82);bloom.enabled=useComp;comp.addPass(bloom);comp.addPass(new T.OutputPass());
- new ResizeObserver(resize).observe(pic);resize();bindInput();ready=true;
+ new ResizeObserver(resize).observe(pic);resize();if(cam.aspect>=1){camS.p.set(...SHOTS_D.home.p);camS.t.set(...SHOTS_D.home.t)}bindInput();ready=true;
  {const q=new URLSearchParams(location.search),SL=q.get('slice');if(q.get('pose')==='shake'){camS.p.set(...SHOTS.shake.p);camS.t.set(...SHOTS.shake.t);tube.position.y-=.7;tube.position.z+=.75;tube.rotation.x=.55;sticks.forEach((s,i)=>s.position.z=s.userData.home.z+(i%3)*.04)}if(SL){const [a,b]=SL.split(',').map(Number);Z.updateMatrixWorld(true);R.clippingPlanes=[new T.Plane(new T.Vector3(0,1,0),-a),new T.Plane(new T.Vector3(0,-1,0),b)].map(p=>p.applyMatrix4(Z.matrixWorld));const bc=new T.Color(q.get('bgk')==='1'?0xffffff:0x000000);scene.background=bc;scene.fog.color=bc}}
  new IntersectionObserver(e=>{vis=e[0].isIntersecting;if(vis)loop()}).observe(pic);
  document.addEventListener('visibilitychange',()=>{fw.last=0;if(!document.hidden)loop()});
@@ -219,7 +222,7 @@ function tap(e){const r=cv.getBoundingClientRect();ray.setFromCamera(new T.Vecto
   const slot=u.rip.value.reduce((a,v,i,arr)=>v.z<arr[a].z?i:a,0);u.rip.value[slot].set(p.x,p.y,clock.getElapsedTime());loop()}}
 
 /* ---------- camera moves ---------- */
-export function shot(name,dur=900){const s=SHOTS[name],p0=camS.p.clone(),t0=camS.t.clone(),p1=new T.Vector3(...s.p),t1=new T.Vector3(...s.t);
+export function shot(name,dur=900){const s=(cam&&cam.aspect>=1&&SHOTS_D[name])||(cam&&cam.aspect<1&&SHOTS_M[name])||SHOTS[name],p0=camS.p.clone(),t0=camS.t.clone(),p1=new T.Vector3(...s.p),t1=new T.Vector3(...s.t);
  pic.classList.toggle('zoomed',name!=='home');return tween(dur,k=>{const e=ease(k);camS.p.lerpVectors(p0,p1,e);camS.t.lerpVectors(t0,t1,e)})}
 
 /* ---------- shake ---------- */
@@ -313,7 +316,7 @@ function cardHover(c){if(hoverCard===c)return;hoverCard=c;cards.forEach(p=>{cons
 export async function chooseCard(c){if(!ok3d||!cards.length)return;pickMode=false;hoverCard=null;picked=c||cards[Math.floor(Math.random()*cards.length)];
  cards.forEach(p=>{p.children[0].material=p===picked?faceMats:backMats});
  const p0=picked.position.clone(),r0=picked.rotation.y,others=cards.filter(p=>p!==picked).map(p=>[p,p.position.clone(),p.rotation.y]),h=picked.userData.home;
- await tween(750,t=>{const e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;picked.position.set(p0.x*(1-e),p0.y-2.2*e,p0.z+(1.15+h.z-p0.z)*e);picked.rotation.set(0,r0*(1-e),0);picked.scale.setScalar(1+.7*e);
+ await tween(750,t=>{const e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;picked.position.set(p0.x*(1-e),p0.y-2.2*e,p0.z+(.85+h.z-p0.z)*e);picked.rotation.set(0,r0*(1-e),0);picked.scale.setScalar(1+.7*e);
   others.forEach(([p,a,r])=>{p.position.set(a.x*(1-e),a.y,a.z+(p.userData.home.z-a.z)*e);p.rotation.set(0,r*(1-e),0)})})}
 export async function pickCard(){return chooseCard(null)}
 export async function shuffle3d(){if(!ok3d||!CH)return;await whenReady();resetDeck();shot('shake',700);
